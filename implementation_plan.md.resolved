@@ -1,0 +1,106 @@
+# MERN Employee Management System
+
+A full-stack web application to manage employees with CRUD operations built with MongoDB, Express.js, React (Vite), and Node.js.
+
+## Proposed Changes
+
+### Backend — `employee management system/backend/`
+
+#### [NEW] `backend/package.json`
+Initialize Node project with dependencies: `express`, `mongoose`, `cors`, `dotenv`, `morgan`.
+
+#### [NEW] `backend/.env`
+```
+MONGO_URI=mongodb://localhost:27017/employeedb
+PORT=5000
+```
+
+#### [NEW] `backend/server.js`
+- Express app setup
+- Connect to MongoDB via Mongoose
+- Mount routes at `/api/employees`
+- CORS, JSON middleware
+
+#### [NEW] `backend/models/Employee.js`
+Mongoose schema with fields:
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| name | String | ✅ | min 2 chars |
+| email | String | ✅ | unique, validated |
+| role | String | ✅ | — |
+| department | String | ✅ | — |
+| salary | Number | ✅ | min 0 |
+| phone | String | — | optional |
+| status | String | — | Active/Inactive |
+| joinDate | Date | — | defaults to now |
+
+#### [NEW] `backend/controllers/employeeController.js`
+- `getEmployees` — GET all with search, filter, pagination
+- `getEmployee` — GET single by ID
+- `createEmployee` — POST
+- `updateEmployee` — PUT by ID
+- `deleteEmployee` — DELETE by ID
+
+#### [NEW] `backend/routes/employees.js`
+RESTful routes wired to controller functions.
+
+---
+
+### Frontend — `employee management system/frontend/`
+
+#### [NEW] Vite + React project
+Created via `npm create vite@latest frontend -- --template react`
+
+#### [NEW] `frontend/src/services/employeeService.js`
+Axios instance configured for `http://localhost:5000/api`. Functions: `getAll`, `getOne`, `create`, `update`, `remove`.
+
+#### [NEW] `frontend/src/index.css`
+Premium dark theme with CSS variables, Google Fonts (Inter), glassmorphism card styles, smooth animations, gradient accents.
+
+#### [NEW] Pages & Components
+| File | Purpose |
+|---|---|
+| `App.jsx` | Router setup with react-router-dom |
+| `pages/Dashboard.jsx` | Stats cards (total employees, departments, avg salary) |
+| `pages/EmployeeList.jsx` | Searchable, filterable table with edit/delete |
+| `components/EmployeeForm.jsx` | Add/Edit form with client-side validation |
+| `components/ConfirmModal.jsx` | Delete confirmation dialog |
+| `components/Navbar.jsx` | Navigation bar |
+| `components/StatCard.jsx` | Reusable stat display card |
+
+## Verification Plan
+
+### Automated Tests
+No existing tests. Manual verification will be used.
+
+### Manual Verification Steps
+
+1. **Start Backend**
+   ```bash
+   cd backend && npm start
+   ```
+   Verify: Server logs "MongoDB Connected" and "Server running on port 5000"
+
+2. **Test API via browser/Postman**
+   - GET `http://localhost:5000/api/employees` → returns `[]`
+   - POST with body `{ name, email, role, department, salary }` → 201 response
+   - PUT/DELETE with ID → 200 response
+
+3. **Start Frontend**
+   ```bash
+   cd frontend && npm run dev
+   ```
+   Open `http://localhost:5173` in browser.
+
+4. **CRUD Operations**
+   - Click "Add Employee" → fill form → submit → employee appears in list
+   - Click edit (pencil icon) → change salary → save → table updates
+   - Click delete (trash icon) → confirm → employee removed
+   - Search bar filters employees in real-time
+
+5. **Form Validation**
+   - Submit empty form → required field errors shown
+   - Enter invalid email → email validation error shown
+
+6. **Responsive Design**
+   - Resize browser to mobile width → layout adapts correctly
